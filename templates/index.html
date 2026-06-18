@@ -1,0 +1,943 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Amman Car Spare Parts - Assistant</title>
+    <meta name="description" content="Find premium spare parts for Tata, Mahindra bolero pickup, Ashok Leyland, Chevrolet, Hyundai, and Maruti Suzuki cars instantly.">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Load Configuration Constants First -->
+    <script src="{{ url_for('static', filename='config.js') }}"></script>
+</head>
+<body>
+    <!-- Persistent Header Shell -->
+    <header class="app-header">
+        <div class="header-left">
+            <button id="btn-back" class="btn-back" aria-label="Go Back">
+                <i class="fa-solid fa-arrow-left"></i>
+            </button>
+        </div>
+        <div class="header-center">
+            <div class="app-title-text" data-translate="app_title">Amman Parts</div>
+            <div id="app-subtitle" class="app-subtitle-text" data-translate="select_vehicle">Select Car Model</div>
+        </div>
+        <div class="header-right">
+            <!-- Dynamic language toggle button -->
+            <button id="btn-lang-toggle" class="btn-lang-toggle" aria-label="Switch Language">
+                <i class="fa-solid fa-language"></i> <span id="lang-toggle-text">தமிழ்</span>
+            </button>
+            <div id="header-vehicle-badge" class="header-badge">Swift</div>
+        </div>
+    </header>
+    <!-- App Viewport Slider Container -->
+    <main class="slider-viewport">
+        <div class="slider-wrapper" id="slider-wrapper">
+            <!-- SLIDE 0: LANGUAGE SELECTION SPLASH SCREEN -->
+            <div class="slide-step" id="slide-step-0">
+                <div class="splash-container">
+                    <div class="splash-card">
+                        <span class="splash-logo-badge">Amman Parts</span>
+                        <h1 class="splash-title">Amman Car Spare Parts</h1>
+                        <p class="splash-subtitle">Choose language to begin<br>தொடர மொழியைத் தேர்ந்தெடுக்கவும்</p>
+                        
+                        <div class="lang-buttons-container">
+                            <button class="btn-lang-select" onclick="selectInitialLanguage('en')">
+                                <i class="fa-solid fa-globe"></i> English
+                            </button>
+                            <button class="btn-lang-select" onclick="selectInitialLanguage('ta')">
+                                <i class="fa-solid fa-globe"></i> தமிழ் (Tamil)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- STEP 1: VEHICLE SHOWROOM SLIDE -->
+            <div class="slide-step" id="slide-step-1">
+                <div class="slide-content">
+                    <div class="step-meta-header">
+                        <span class="step-indicator-pill" data-translate="step_lbl_1">Step 1 of 3</span>
+                        <h2 class="step-meta-title" data-translate="select_vehicle">Select Car Model</h2>
+                        <p class="step-meta-tagline" data-translate="select_vehicle_desc">Choose your vehicle below to filter compatible components.</p>
+                    </div>
+                    <div class="showroom-carousel-wrapper">
+                        <div class="carousel-container" id="vehicles-carousel">
+                            <!-- Populated dynamically -->
+                            <div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 3rem 1rem;">
+                                <i class="fa-solid fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 1rem; color: var(--accent-cognac);"></i>
+                                <p data-translate="loading_showroom">Opening Showroom...</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Business Info Card -->
+                    <div class="address-info-card">
+                        <div class="address-icon"><i class="fa-solid fa-location-dot"></i></div>
+                        <div class="address-text-wrapper">
+                            <span class="address-title" data-translate="our_location">Our Location</span>
+                            <span id="shop-address-text" class="address-content">Loading address...</span>
+                        </div>
+                    </div>
+                    <!-- Slide Footer -->
+                    <div class="slide-footer">
+                        <p class="footer-highlight" data-translate="app_title">Amman Car Spare Parts</p>
+                        <p>&copy; 2026 Amman Car Spare Parts. All Rights Reserved.</p>
+                    </div>
+                </div>
+            </div>
+            <!-- STEP 2: COMPONENT CATEGORIES SLIDE -->
+            <div class="slide-step" id="slide-step-2">
+                <div class="slide-content">
+                    <div class="step-meta-header">
+                        <span class="step-indicator-pill" data-translate="step_lbl_2">Step 2 of 3</span>
+                        <h2 class="step-meta-title" data-translate="select_category">Select Component</h2>
+                        <p class="step-meta-tagline" data-translate="select_category_desc">Choose a system below to see available parts.</p>
+                    </div>
+                    <div class="categories-grid">
+                        <!-- Fluids/Oils Card -->
+                        <div class="category-card" data-category="Fluids/Oils">
+                            <div class="category-icon-wrapper">
+                                <div class="category-icon"><i class="fa-solid fa-oil-can"></i></div>
+                            </div>
+                            <div class="category-info">
+                                <h3 class="category-name" data-translate="Fluids/Oils">Fluids & Oils</h3>
+                                <p class="category-desc" data-translate="Fluids/Oils_desc">Engine oil, gear oil, steering oil, and radiator coolants.</p>
+                            </div>
+                            <div class="category-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                        </div>
+                        
+                        <!-- Braking Card -->
+                        <div class="category-card" data-category="Braking">
+                            <div class="category-icon-wrapper">
+                                <div class="category-icon"><i class="fa-solid fa-circle-stop"></i></div>
+                            </div>
+                            <div class="category-info">
+                                <h3 class="category-name" data-translate="Braking">Braking System</h3>
+                                <p class="category-desc" data-translate="Braking_desc">Premium brake pads, shoes, rotors, and drums.</p>
+                            </div>
+                            <div class="category-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                        </div>
+                        <!-- Suspension Card -->
+                        <div class="category-card" data-category="Suspension">
+                            <div class="category-icon-wrapper">
+                                <div class="category-icon"><i class="fa-solid fa-arrows-up-down"></i></div>
+                            </div>
+                            <div class="category-info">
+                                <h3 class="category-name" data-translate="Suspension">Suspension & Steering</h3>
+                                <p class="category-desc" data-translate="Suspension_desc">Steering racks, control arms, ball joints, shock absorbers.</p>
+                            </div>
+                            <div class="category-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                        </div>
+                        <!-- Electrical Card -->
+                        <div class="category-card" data-category="Electrical">
+                            <div class="category-icon-wrapper">
+                                <div class="category-icon"><i class="fa-solid fa-bolt"></i></div>
+                            </div>
+                            <div class="category-info">
+                                <h3 class="category-name" data-translate="Electrical">Electrical & Bulbs</h3>
+                                <p class="category-desc" data-translate="Electrical_desc">Headlight blocks, bulbs, tail lights, dome cabin lights.</p>
+                            </div>
+                            <div class="category-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                        </div>
+                        <!-- Body/Locks Card -->
+                        <div class="category-card" data-category="Body/Locks">
+                            <div class="category-icon-wrapper">
+                                <div class="category-icon"><i class="fa-solid fa-lock"></i></div>
+                            </div>
+                            <div class="category-info">
+                                <h3 class="category-name" data-translate="Body/Locks">Body & Locks</h3>
+                                <p class="category-desc" data-translate="Body/Locks_desc">Door locks, dicky locks, and engine radiator assemblies.</p>
+                            </div>
+                            <div class="category-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                        </div>
+                    </div>
+                    <!-- Slide Footer -->
+                    <div class="slide-footer">
+                        <p class="footer-highlight" data-translate="app_title">Amman Car Spare Parts</p>
+                        <p>&copy; 2026 Amman Car Spare Parts. All Rights Reserved.</p>
+                    </div>
+                </div>
+            </div>
+            <!-- STEP 3: PARTS LIST & CONTACT SLIDE -->
+            <div class="slide-step" id="slide-step-3">
+                <div class="slide-content">
+                    <div class="step-meta-header">
+                        <span class="step-indicator-pill" data-translate="step_lbl_3">Step 3 of 3</span>
+                        <h2 class="step-meta-title" data-translate="available_parts">Available Parts</h2>
+                        <p class="step-meta-tagline" data-translate="available_parts_desc">Browse and contact us directly to order or enquire.</p>
+                    </div>
+                    <!-- Contextual Pro-Tip Alert Box -->
+                    <div class="protip-box" id="protip-box" style="display: none;">
+                        <span class="protip-icon"><i class="fa-solid fa-lightbulb"></i></span>
+                        <span id="protip-text">Tip content...</span>
+                    </div>
+                    <!-- Search Box -->
+                    <div class="search-controls">
+                        <div class="search-input-wrapper">
+                            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                            <input type="text" id="parts-search-input" class="search-input" placeholder="Search by name or part number..." data-translate-placeholder="search_placeholder">
+                        </div>
+                        <div class="results-info" id="results-count">Showing 0 parts</div>
+                    </div>
+                    <!-- Dynamic Parts Cards List -->
+                    <div class="parts-list" id="parts-list-container">
+                        <!-- Populated dynamically -->
+                    </div>
+                    <!-- Empty State -->
+                    <div id="parts-empty-state" class="empty-state" style="display: none;">
+                        <div class="empty-icon"><i class="fa-solid fa-box-open"></i></div>
+                        <p class="empty-text" data-translate="no_parts">No parts match</p>
+                        <p class="empty-subtext" data-translate="no_parts_desc">Try refining your search text or check a different category.</p>
+                    </div>
+                    <!-- Can't Find It? Card Widget -->
+                    <div class="cant-find-card">
+                        <div class="cant-find-title" data-translate="cant_find_title">Can't Find Your Part?</div>
+                        <div class="cant-find-desc" data-translate="cant_find_desc">Send details of the part you need and we will check our warehouses.</div>
+                        <a id="btn-cant-find-whatsapp" href="#" class="btn-cant-find-whatsapp" target="_blank" rel="noopener">
+                            <i class="fa-brands fa-whatsapp"></i> <span data-translate="cant_find_btn">Message Owner</span>
+                        </a>
+                    </div>
+                    <!-- Join Broadcast banner -->
+                    <div class="join-broadcast-banner">
+                        <div class="broadcast-info">
+                            <div class="broadcast-title" data-translate="broadcast_title">Join WhatsApp Broadcast</div>
+                            <div class="broadcast-desc" data-translate="broadcast_desc">Get updates on stock arrivals and pricing.</div>
+                        </div>
+                        <a id="btn-join-broadcast" href="#" class="btn-broadcast-join" target="_blank" rel="noopener">
+                            <i class="fa-brands fa-whatsapp"></i> <span data-translate="broadcast_btn">Join List</span>
+                        </a>
+                    </div>
+                    <!-- Feedback Emojis Panel -->
+                    <div class="feedback-card">
+                        <div class="feedback-title" data-translate="rate_experience">Rate your experience</div>
+                        <div class="feedback-emojis-row">
+                            <button class="emoji-btn" onclick="submitFeedback('happy', this)" aria-label="Happy">😊</button>
+                            <button class="emoji-btn" onclick="submitFeedback('neutral', this)" aria-label="Neutral">😐</button>
+                            <button class="emoji-btn" onclick="submitFeedback('sad', this)" aria-label="Sad">☹️</button>
+                        </div>
+                    </div>
+                    <!-- Slide Footer -->
+                    <div class="slide-footer">
+                        <p class="footer-highlight" data-translate="app_title">Amman Car Spare Parts</p>
+                        <p>&copy; 2026 Amman Car Spare Parts. All Rights Reserved.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <!-- App Toast Notification Box -->
+    <div id="app-toast" class="toast-container">Toast Message</div>
+    <!-- Language Translation Dictionary -->
+    <script>
+        const TRANSLATIONS = {
+            en: {
+                // UI Elements
+                app_title: "Amman Parts",
+                select_vehicle: "Select Car Model",
+                select_vehicle_desc: "Choose your vehicle below to filter compatible components.",
+                select_category: "Select Component",
+                select_category_desc: "Choose a system below to see available parts.",
+                available_parts: "Available Parts",
+                available_parts_desc: "Browse and contact us directly to order or enquire.",
+                search_placeholder: "Search by name or part number...",
+                showing: "Showing",
+                parts: "parts",
+                part: "part",
+                no_parts: "No parts match",
+                no_parts_desc: "Try refining your search text or check a different category.",
+                call_btn: "Call",
+                whatsapp_btn: "WhatsApp",
+                in_stock: "Available",
+                out_of_stock: "Order Required",
+                part_number_label: "Part Number",
+                our_location: "Our Location",
+                select_btn: "Select",
+                step_lbl_1: "Step 1 of 3",
+                step_lbl_2: "Step 2 of 3",
+                step_lbl_3: "Step 3 of 3",
+                loading_showroom: "Opening Showroom...",
+                loading_parts: "Consulting inventory database...",
+                error_loading_vehicles: "Error loading vehicles. Please refresh.",
+                error_loading_parts: "Error loading parts. Please go back and retry.",
+                
+                // Engagement Widgets
+                rate_experience: "Rate your experience",
+                feedback_thanks: "Thank you for your feedback!",
+                cant_find_title: "Can't Find Your Part?",
+                cant_find_desc: "Send details of the part you need and we will check our warehouses.",
+                cant_find_btn: "Message Owner",
+                broadcast_title: "Join WhatsApp Broadcast",
+                broadcast_desc: "Get updates on stock arrivals and pricing.",
+                broadcast_btn: "Join List",
+                share_success: "Part details copied to clipboard!",
+                copied: "Copied!",
+                selected: "selected",
+                
+                // Categories
+                "Fluids/Oils": "Fluids & Oils",
+                "Braking": "Braking System",
+                "Suspension": "Suspension & Steering",
+                "Electrical": "Electrical & Bulbs",
+                "Body/Locks": "Body & Locks",
+                
+                // Category Descriptions
+                "Fluids/Oils_desc": "Engine oil, gear oil, steering oil, and radiator coolants.",
+                "Braking_desc": "Premium brake pads, shoes, rotors, and drums.",
+                "Suspension_desc": "Steering racks, control arms, ball joints, shock absorbers.",
+                "Electrical_desc": "Headlight blocks, bulbs, tail lights, dome cabin lights.",
+                "Body/Locks_desc": "Door locks, dicky locks, and engine radiator assemblies.",
+                // Pro Tips
+                tips: {
+                    "Fluids/Oils": "💡 Tip: Check engine oil levels every 1,000 km for engine longevity.",
+                    "Braking": "💡 Tip: Replace brake pads if their thickness is less than 3mm.",
+                    "Suspension": "💡 Tip: Inspect shock absorbers for leakage during periodic services.",
+                    "Electrical": "💡 Tip: Clean battery terminals regularly to prevent starting issues.",
+                    "Body/Locks": "💡 Tip: Lubricate door locks and hinges annually for smooth operation."
+                },
+                // Part Names
+                "Engine Oil": "Engine Oil",
+                "Gear Oil (\"Grown Oil\")": "Gear Oil (\"Grown Oil\")",
+                "Radiator Coolant": "Radiator Coolant",
+                "Steering Fluid (\"Staring Oil\")": "Steering Fluid (\"Staring Oil\")",
+                "Brake/Clutch Fluid": "Brake/Clutch Fluid",
+                "Brake Pads": "Brake Pads",
+                "Brake Shoes": "Brake Shoes",
+                "Brake Rotor": "Brake Rotor",
+                "Brake Drum": "Brake Drum",
+                "Steering Rack": "Steering Rack",
+                "Control Arms": "Control Arms",
+                "Ball Joints": "Ball Joints",
+                "Tie Rod Ends (\"Thyroid End\")": "Tie Rod Ends (\"Thyroid End\")",
+                "Shock Absorbers": "Shock Absorbers",
+                "Headlight Assembly": "Headlight Assembly",
+                "Replacement Bulbs": "Replacement Bulbs",
+                "Tail Lights (\"Danger Bulb\")": "Tail Lights (\"Danger Bulb\")",
+                "Dome Lights (\"Dilam Bulb\")": "Dome Lights (\"Dilam Bulb\")",
+                "Door Lock": "Door Lock",
+                "Dicky Lock": "Dicky Lock",
+                "Radiator": "Radiator",
+                // Part Descriptions
+                "High performance lubricating engine oil.": "High performance lubricating engine oil.",
+                "Transmission oil for smooth gear shifts.": "Transmission oil for smooth gear shifts.",
+                "Ethylene glycol-based coolant for temperature regulation.": "Ethylene glycol-based coolant for temperature regulation.",
+                "Hydraulic power steering fluid.": "Hydraulic power steering fluid.",
+                "Dot 4 heavy duty hydraulic fluid.": "Dot 4 heavy duty hydraulic fluid.",
+                "Premium friction material front brake pads.": "Premium friction material front brake pads.",
+                "Rear brake shoe set for reliable stopping power.": "Rear brake shoe set for reliable stopping power.",
+                "Vented front brake disc rotor.": "Vented front brake disc rotor.",
+                "Durable cast-iron rear brake drum.": "Durable cast-iron rear brake drum.",
+                "Complete steering rack assembly for precise steering control.": "Complete steering rack assembly for precise steering control.",
+                "Front lower control arm with pre-installed bushings.": "Front lower control arm with pre-installed bushings.",
+                "Suspension ball joint connecting control arms to steering knuckle.": "Suspension ball joint connecting control arms to steering knuckle.",
+                "Outer tie rod ends for steering linkage alignment.": "Outer tie rod ends for steering linkage alignment.",
+                "Gas-charged shock absorber strut for comfortable ride.": "Gas-charged shock absorber strut for comfortable ride.",
+                "Clear lens headlight assembly block with housing.": "Clear lens headlight assembly block with housing.",
+                "12V halogen bulbs package for headlight and indicators.": "12V halogen bulbs package for headlight and indicators.",
+                "Rear brake and indicator tail lamp unit.": "Rear brake and indicator tail lamp unit.",
+                "Roof/cabin interior bulb for overhead illumination.": "Roof/cabin interior bulb for overhead illumination.",
+                "Side door key-lock cylinder and latch mechanism.": "Side door key-lock cylinder and latch mechanism.",
+                "Boot/luggage compartment dicky lock mechanism.": "Boot/luggage compartment dicky lock mechanism.",
+                "Engine cooling radiator core with aluminum fins.": "Engine cooling radiator core with aluminum fins."
+            },
+            ta: {
+                // UI Elements
+                app_title: "அம்மன் பார்ட்ஸ்",
+                select_vehicle: "காரின் மாடலை தேர்வு செய்யவும்",
+                select_vehicle_desc: "பொருத்தமான உதிரிபாகங்களை வடிகட்ட கீழே உங்கள் வாகனத்தைத் தேர்ந்தெடுக்கவும்.",
+                select_category: "பிரிவைத் தேர்ந்தெடுக்கவும்",
+                select_category_desc: "கிடைக்கக்கூடிய பாகங்களைக் காண கீழே ஒரு அமைப்பைத் தேர்ந்தெடுக்கவும்.",
+                available_parts: "கிடைக்கும் பாகங்கள்",
+                available_parts_desc: "ஆர்டர் செய்ய அல்லது விசாரிக்க எங்களை நேரடியாக தொடர்பு கொள்ளவும்.",
+                search_placeholder: "பெயர் அல்லது பாகத்தின் எண் மூலம் தேடவும்...",
+                showing: "காட்டுகிறது",
+                parts: "பாகங்கள்",
+                part: "பாகம்",
+                no_parts: "பொருந்தும் பாகங்கள் இல்லை",
+                no_parts_desc: "தேடல் உரையை மாற்றியமைக்க அல்லது வேறு பிரிவை சரிபார்க்க முயலவும்.",
+                call_btn: "அழைக்க",
+                whatsapp_btn: "வாட்ஸ்அப்",
+                in_stock: "இருப்பில் உள்ளது",
+                out_of_stock: "ஆர்டர் தேவை",
+                part_number_label: "பாகம் எண்",
+                our_location: "எங்கள் இருப்பிடம்",
+                select_btn: "தேர்வு செய்",
+                step_lbl_1: "படி 1/3",
+                step_lbl_2: "படி 2/3",
+                step_lbl_3: "படி 3/3",
+                loading_showroom: "ஷோரூம் திறக்கப்படுகிறது...",
+                loading_parts: "உதிரிபாகங்கள் தரவுத்தளம் சரிபார்க்கப்படுகிறது...",
+                error_loading_vehicles: "வாகனங்களை ஏற்றுவதில் பிழை. பக்கத்தை புதுப்பிக்கவும்.",
+                error_loading_parts: "பாகங்களை ஏற்றுவதில் பிழை. மீண்டும் முயலவும்.",
+                
+                // Engagement Widgets
+                rate_experience: "உங்கள் அனுபவத்தை மதிப்பிடவும்",
+                feedback_thanks: "உங்கள் கருத்துக்கு நன்றி!",
+                cant_find_title: "தேவையான பாகம் கிடைக்கவில்லையா?",
+                cant_find_desc: "உங்களுக்குத் தேவையான பாகத்தின் விவரங்களை அனுப்பவும், நாங்கள் தேடித் தருகிறோம்.",
+                cant_find_btn: "உரிமையாளருக்கு மெசேஜ் செய்யவும்",
+                broadcast_title: "வாட்ஸ்அப் பிராட்காஸ்டில் சேரவும்",
+                broadcast_desc: "புதிய பாகங்கள் வரவு மற்றும் விலை அறிவிப்புகளைப் பெறவும்.",
+                broadcast_btn: "சேரவும்",
+                share_success: "பாகத்தின் விவரங்கள் நகலெடுக்கப்பட்டது!",
+                copied: "நகலெடுக்கப்பட்டது!",
+                selected: "தேர்ந்தெடுக்கப்பட்டது",
+                
+                // Categories
+                "Fluids/Oils": "திரவங்கள் & எண்ணெய்கள்",
+                "Braking": "பிரேக்கிங் சிஸ்டம்",
+                "Suspension": "சஸ்பென்ஷன் & ஸ்டீயரிங்",
+                "Electrical": "மின்சாரம் & விளக்குகள்",
+                "Body/Locks": "உடல் & பூட்டுகள்",
+                
+                // Category Descriptions
+                "Fluids/Oils_desc": "இன்ஜின் ஆயில், கியர் ஆயில், ஸ்டீயரிங் ஆயில் மற்றும் கூலன்ட்கள்.",
+                "Braking_desc": "பிரேக் பேட்கள், ஷூக்கள், ரோட்டர்கள் மற்றும் டிரம்கள்.",
+                "Suspension_desc": "ஸ்டீயரிங் ரேக்குகள், கன்ட்ரோல் ஆர்ம்ஸ், பால் ஜாயிண்ட்கள், ஷாக் அப்சார்பர்கள்.",
+                "Electrical_desc": "ஹெட்லைட்கள், விளக்குகள், டெயில் விளக்குகள் மற்றும் அறை விளக்குகள்.",
+                "Body/Locks_desc": "கதவு பூட்டுகள், டிக்கி பூட்டுகள் மற்றும் ரேடியேட்டர்கள்.",
+                // Pro Tips
+                tips: {
+                    "Fluids/Oils": "💡 உதவிக்குறிப்பு: இன்ஜின் ஆயுளை நீட்டிக்க ஒவ்வொரு 1,000 கிமீக்கும் இன்ஜின் ஆயில் அளவைச் சரிபார்க்கவும்.",
+                    "Braking": "💡 உதவிக்குறிப்பு: பிரேக் பேட்களின் தடிமன் 3 மிமீக்கும் குறைவாக இருந்தால் அவற்றை மாற்றவும்.",
+                    "Suspension": "💡 உதவிக்குறிப்பு: குறிப்பிட்ட கால இடைவெளில் அதிர்வு உறிஞ்சிகளில் கசிவு உள்ளதா என பரிசோதிக்கவும்.",
+                    "Electrical": "💡 உதவிக்குறிப்பு: ஸ்டார்டிங் சிக்கல்களைத் தவிர்க்க பேட்டரி முனையங்களைத் தொடர்ந்து சுத்தம் செய்யவும்.",
+                    "Body/Locks": "💡 உதவிக்குறிப்பு: கதவு பூட்டுகள் மற்றும் கீல்கள் சீராக இயங்க ஆண்டுதோறும் மசகு எண்ணெய் தடவவும்."
+                },
+                // Part Names
+                "Engine Oil": "இன்ஜின் ஆயில் (Engine Oil)",
+                "Gear Oil (\"Grown Oil\")": "கியர் ஆயில் (\"Grown Oil\")",
+                "Radiator Coolant": "ரேடியேட்டர் கூலன்ட்",
+                "Steering Fluid (\"Staring Oil\")": "ஸ்டீயரிங் ஆயில் (\"Staring Oil\")",
+                "Brake/Clutch Fluid": "பிரேக்/கிளட்ச் ஆயில்",
+                "Brake Pads": "பிரேக் பேட்கள் (Brake Pads)",
+                "Brake Shoes": "பிரேக் ஷூக்கள் (Brake Shoes)",
+                "Brake Rotor": "பிரேக் ரோட்டர் (Brake Rotor)",
+                "Brake Drum": "பிரேக் டிரம் (Brake Drum)",
+                "Steering Rack": "ஸ்டீயரிங் ரேக் (Steering Rack)",
+                "Control Arms": "கன்ட்ரோல் ஆர்ம்ஸ் (Control Arms)",
+                "Ball Joints": "பால் ஜாயிண்ட்கள் (Ball Joints)",
+                "Tie Rod Ends (\"Thyroid End\")": "டை ராட் எண்ட்கள் (\"Thyroid End\")",
+                "Shock Absorbers": "ஷாக் அப்சார்பர்கள் (Shock Absorbers)",
+                "Headlight Assembly": "ஹெட்லைட் அசெம்பிளி (Headlight Assembly)",
+                "Replacement Bulbs": "மாற்று விளக்குகள் (Replacement Bulbs)",
+                "Tail Lights (\"Danger Bulb\")": "டெயில் லைட் (\"Danger Bulb\")",
+                "Dome Lights (\"Dilam Bulb\")": "டோம் லைட் (\"Dilam Bulb\")",
+                "Door Lock": "கதவு பூட்டு (Door Lock)",
+                "Dicky Lock": "டிக்கி பூட்டு (Dicky Lock)",
+                "Radiator": "ரேடியேட்டர் (Radiator)",
+                // Part Descriptions
+                "High performance lubricating engine oil.": "உயர்தர இன்ஜின் மசகு எண்ணெய்.",
+                "Transmission oil for smooth gear shifts.": "சுமூகமான கியர் மாற்றத்திற்கான டிரான்ஸ்மிஷன் எண்ணெய்.",
+                "Ethylene glycol-based coolant for temperature regulation.": "வெப்பநிலை சீராக்கத்திற்கான எத்திலீன் கிளைகோல் அடிப்படையிலான கூலன்ட்.",
+                "Hydraulic power steering fluid.": "ஹைட்ராலிக் பவர் ஸ்டீயரிங் ஆயில்.",
+                "Dot 4 heavy duty hydraulic fluid.": "டாட் 4 ஹெவி டியூட்டி ஹைட்ராலிக் பிரேக் ஆயில்.",
+                "Premium friction material front brake pads.": "உயர்தர முன் பிரேக் பேட்கள் (Premium Material).",
+                "Rear brake shoe set for reliable stopping power.": "நம்பகமான நிறுத்தத்திற்கான பின்பக்க பிரேக் ஷூக்கள்.",
+                "Vented front brake disc rotor.": "வென்டெட் முன் பிரேக் டிஸ்க் ரோட்டர் (Brake Rotor).",
+                "Durable cast-iron rear brake drum.": "நீடித்த வார்ப்பிரும்பு பின் பிரேக் டிரம் (Brake Drum).",
+                "Complete steering rack assembly for precise steering control.": "துல்லியமான ஸ்டீயரிங் கட்டுப்பாட்டுக்கான ஸ்டீயரிங் ரேக் அசெம்பிளி.",
+                "Front lower control arm with pre-installed bushings.": "முன்பக்க லோயர் கன்ட்ரோல் ஆர்ம் (Control Arm).",
+                "Suspension ball joint connecting control arms to steering knuckle.": "சஸ்பென்ஷன் பால் ஜாயிண்ட் (Ball Joint).",
+                "Outer tie rod ends for steering linkage alignment.": "ஸ்டீயரிங் சீரமைப்புக்கான அவுட்டர் டை ராட் எண்ட்கள்.",
+                "Gas-charged shock absorber strut for comfortable ride.": "வசதியான பயணத்திற்கான கேஸ்-சார்ஜ் செய்யப்பட்ட ஷாக் அப்சார்பர்.",
+                "Clear lens headlight assembly block with housing.": "தெளிவான லென்ஸ் கொண்ட ஹெட்லைட் அசெம்பிளி.",
+                "12V halogen bulbs package for headlight and indicators.": "ஹெட்லைட் மற்றும் இண்டிகேட்டர்களுக்கான ஹாலஜன் விளக்குகள்.",
+                "Rear brake and indicator tail lamp unit.": "பின்பக்க பிரேக் மற்றும் இண்டிகேட்டர் டெயில் விளக்கு.",
+                "Roof/cabin interior bulb for overhead illumination.": "கூரை மற்றும் அறை விளக்குகளுக்கான உள்கட்டமைப்பு விளக்கு.",
+                "Side door key-lock cylinder and latch mechanism.": "பக்க கதவு சாவி-பூட்டு மற்றும் லேட்ச் பொறிமுறை.",
+                "Boot/luggage compartment dicky lock mechanism.": "பூட்/லக்கேஜ் பெட்டி டிக்கி பூட்டு பொறிமுறை.",
+                "Engine cooling radiator core with aluminum fins.": "இன்ஜின் குளிரூட்டும் அலுமினிய ரேடியேட்டர்."
+            }
+        };
+    </script>
+    <!-- Client Logic (Bilingual Slider Wizard) -->
+    <script>
+        // Fallback images matching style.css definitions
+        const VEHICLE_IMAGE_MAP = {
+            "Tata Ace (Tortoise)": "{{ url_for('static', filename='truck.png') }}",
+            "Mahindra Bolero pickup": "{{ url_for('static', filename='truck.png') }}",
+            "Ashok Leyland Dost": "{{ url_for('static', filename='truck.png') }}",
+            "Tata Indica": "{{ url_for('static', filename='hatchback.png') }}",
+            "Tata Indigo": "{{ url_for('static', filename='sedan.png') }}",
+            "Chevrolet Tavera": "{{ url_for('static', filename='suv.png') }}",
+            "Mahindra Xylo": "{{ url_for('static', filename='suv.png') }}",
+            "Maruti Suzuki Swift": "{{ url_for('static', filename='hatchback.png') }}",
+            "Maruti Suzuki Alto": "{{ url_for('static', filename='hatchback.png') }}",
+            "Maruti Suzuki WagonR": "{{ url_for('static', filename='hatchback.png') }}",
+            "Maruti 800": "{{ url_for('static', filename='hatchback.png') }}",
+            "Hyundai i10": "{{ url_for('static', filename='hatchback.png') }}",
+            "Hyundai i20": "{{ url_for('static', filename='hatchback.png') }}"
+        };
+        const BRAND_MAP = {
+            "Tata Ace (Tortoise)": "Tata",
+            "Mahindra Bolero pickup": "Mahindra",
+            "Ashok Leyland Dost": "Ashok Leyland",
+            "Tata Indica": "Tata",
+            "Tata Indigo": "Tata",
+            "Chevrolet Tavera": "Chevrolet",
+            "Mahindra Xylo": "Mahindra",
+            "Maruti Suzuki Swift": "Maruti Suzuki",
+            "Maruti Suzuki Alto": "Maruti Suzuki",
+            "Maruti Suzuki WagonR": "Maruti Suzuki",
+            "Maruti 800": "Maruti",
+            "Hyundai i10": "Hyundai",
+            "Hyundai i20": "Hyundai"
+        };
+        // UI State Object
+        const state = {
+            currentLanguage: "en", // Default English
+            currentStep: 0,        // 0: Splash, 1: Showroom, 2: Categories, 3: Parts
+            vehicles: [],
+            selectedVehicle: null,
+            selectedCategory: null,
+            parts: [],
+            searchQuery: "",
+            toastTimeout: null
+        };
+        // Cache elements
+        const elements = {
+            sliderWrapper: document.getElementById('slider-wrapper'),
+            backBtn: document.getElementById('btn-back'),
+            langToggle: document.getElementById('btn-lang-toggle'),
+            langToggleText: document.getElementById('lang-toggle-text'),
+            subtitle: document.getElementById('app-subtitle'),
+            vehicleBadge: document.getElementById('header-vehicle-badge'),
+            carousel: document.getElementById('vehicles-carousel'),
+            shopAddressText: document.getElementById('shop-address-text'),
+            searchInput: document.getElementById('parts-search-input'),
+            resultsCount: document.getElementById('results-count'),
+            partsListContainer: document.getElementById('parts-list-container'),
+            emptyState: document.getElementById('parts-empty-state'),
+            toast: document.getElementById('app-toast'),
+            protipBox: document.getElementById('protip-box'),
+            protipText: document.getElementById('protip-text'),
+            btnCantFindWhatsapp: document.getElementById('btn-cant-find-whatsapp'),
+            btnJoinBroadcast: document.getElementById('btn-join-broadcast')
+        };
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            loadConfigValues();
+            fetchVehicles();
+            setupNavigationHandlers();
+        });
+        // Set business coordinates from config.js
+        function loadConfigValues() {
+            const address = (typeof SHOP_CONFIG !== 'undefined') ? SHOP_CONFIG.ADDRESS : "NO: 15/1 RK Palayam Road, Turning Point At Saami Theater, Mannargudi";
+            elements.shopAddressText.textContent = address;
+            
+            // Initialise Join List Broadcast link
+            const whatsappNum = (typeof SHOP_CONFIG !== 'undefined') ? SHOP_CONFIG.WHATSAPP : "916380218476";
+            elements.btnJoinBroadcast.href = `https://wa.me/${whatsappNum}?text=${encodeURIComponent("Hi, please add me to the Amman Spare Parts updates list. / வணக்கம், என்னை அம்மன் ஸ்பேர் பார்ட்ஸ் வாட்ஸ்அப் பட்டியலில் சேர்க்கவும்.")}`;
+        }
+        // Show elegant app toast notification
+        function showToast(message) {
+            elements.toast.textContent = message;
+            elements.toast.classList.add('show');
+            clearTimeout(state.toastTimeout);
+            state.toastTimeout = setTimeout(() => {
+                elements.toast.classList.remove('show');
+            }, 2200);
+        }
+        // Set language translation helper
+        function setLanguage(lang) {
+            state.currentLanguage = lang;
+            document.documentElement.lang = lang;
+            // Translate all elements with data-translate attribute
+            document.querySelectorAll('[data-translate]').forEach(el => {
+                const key = el.getAttribute('data-translate');
+                if (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) {
+                    el.textContent = TRANSLATIONS[lang][key];
+                }
+            });
+            // Translate place-holders
+            document.querySelectorAll('[data-translate-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-translate-placeholder');
+                if (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) {
+                    el.setAttribute('placeholder', TRANSLATIONS[lang][key]);
+                }
+            });
+            // Update header toggle text to show alternative language choice
+            elements.langToggleText.textContent = (lang === "en") ? "தமிழ்" : "English";
+            // Re-render variable screens to force translations instantly
+            updateHeaderTitles();
+            renderCarousel();
+            renderPartsList();
+        }
+        // Set initial language from splash
+        function selectInitialLanguage(lang) {
+            setLanguage(lang);
+            goToStep(1); // Go to vehicle showroom
+        }
+        // Set up wizard navigation
+        function setupNavigationHandlers() {
+            // Header Back button handler
+            elements.backBtn.addEventListener('click', () => {
+                if (state.currentStep > 0) {
+                    goToStep(state.currentStep - 1);
+                }
+            });
+            // Header Language toggle button
+            elements.langToggle.addEventListener('click', () => {
+                const nextLang = (state.currentLanguage === "en") ? "ta" : "en";
+                setLanguage(nextLang);
+            });
+            // Category card click handlers
+            document.querySelectorAll('.category-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const category = card.getAttribute('data-category');
+                    selectCategory(category);
+                });
+            });
+            // Local real-time search input trigger
+            elements.searchInput.addEventListener('input', (e) => {
+                state.searchQuery = e.target.value.toLowerCase().trim();
+                renderPartsList();
+                // Update WhatsApp message to include whatever the user typed
+                updateCantFindWhatsApp();
+            });
+        }
+        // Horizontal Slider translation
+        function goToStep(stepIndex) {
+            state.currentStep = stepIndex;
+            
+            // Translate wrapper
+            elements.sliderWrapper.style.transform = `translateX(-${stepIndex * 25}%)`;
+            
+            // Toggle Language Toggle Button Visibility
+            if (stepIndex > 0) {
+                elements.langToggle.classList.add('visible');
+            } else {
+                elements.langToggle.classList.remove('visible');
+            }
+            // Toggle Back Button Visibility
+            if (stepIndex > 0) {
+                elements.backBtn.classList.add('visible');
+            } else {
+                elements.backBtn.classList.remove('visible');
+            }
+            // Toggle Header Badges & Subtitle
+            updateHeaderTitles();
+            // Scroll the target step view container to top
+            const activeSlide = document.getElementById(`slide-step-${stepIndex}`);
+            if (activeSlide) {
+                activeSlide.scrollTop = 0;
+            }
+        }
+        // Refresh Header text content based on translation keys
+        function updateHeaderTitles() {
+            const lang = state.currentLanguage;
+            
+            if (state.currentStep === 0) {
+                elements.subtitle.textContent = "";
+                elements.vehicleBadge.style.display = 'none';
+            } 
+            else if (state.currentStep === 1) {
+                elements.subtitle.textContent = TRANSLATIONS[lang]["select_vehicle"];
+                elements.vehicleBadge.style.display = 'none';
+            } 
+            else if (state.currentStep === 2) {
+                elements.subtitle.textContent = TRANSLATIONS[lang]["select_category"];
+                elements.vehicleBadge.textContent = state.selectedVehicle;
+                elements.vehicleBadge.style.display = 'block';
+            } 
+            else if (state.currentStep === 3) {
+                const categoryKey = state.selectedCategory;
+                elements.subtitle.textContent = TRANSLATIONS[lang][categoryKey] || categoryKey;
+                elements.vehicleBadge.textContent = state.selectedVehicle;
+                elements.vehicleBadge.style.display = 'block';
+            }
+        }
+        // Fetch vehicle names from server
+        async function fetchVehicles() {
+            try {
+                const response = await fetch('/api/vehicles');
+                const vehicles = await response.json();
+                state.vehicles = vehicles;
+                renderCarousel();
+            } catch (err) {
+                console.error("Failed to load vehicle list:", err);
+                const lang = state.currentLanguage;
+                const errMsg = TRANSLATIONS[lang]["error_loading_vehicles"] || "Error loading vehicles.";
+                elements.carousel.innerHTML = `<div style="grid-column: 1 / -1; color: red; text-align: center; padding: 2rem;">${errMsg}</div>`;
+            }
+        }
+        // Render vehicle options in Step 1 Showroom
+        function renderCarousel() {
+            if (!elements.carousel) return;
+            elements.carousel.innerHTML = '';
+            
+            state.vehicles.forEach(vehicle => {
+                const card = document.createElement('div');
+                card.className = 'car-card';
+                if (state.selectedVehicle === vehicle) {
+                    card.classList.add('selected');
+                }
+                
+                const imageSrc = VEHICLE_IMAGE_MAP[vehicle] || "{{ url_for('static', filename='hatchback.png') }}";
+                const brand = BRAND_MAP[vehicle] || "Car";
+                const selectText = TRANSLATIONS[state.currentLanguage]["select_btn"] || "Select";
+                
+                card.innerHTML = `
+                    <div class="car-image-container">
+                        <img src="${imageSrc}" alt="${vehicle}">
+                    </div>
+                    <div class="car-brand">${brand}</div>
+                    <div class="car-name">${vehicle}</div>
+                    <button class="car-select-btn">${selectText}</button>
+                `;
+                
+                card.addEventListener('click', () => selectVehicle(vehicle));
+                elements.carousel.appendChild(card);
+            });
+        }
+        // Trigger vehicle selection
+        function selectVehicle(vehicle) {
+            state.selectedVehicle = vehicle;
+            renderCarousel();
+            
+            // Show Toast Alert
+            const suffix = TRANSLATIONS[state.currentLanguage]["selected"] || "selected";
+            showToast(`${vehicle} ${suffix}`);
+            
+            goToStep(2); // Go to Step 2 (Categories)
+        }
+        // Trigger category selection and load parts
+        async function selectCategory(category) {
+            state.selectedCategory = category;
+            
+            // Trigger Toast Alert
+            const lang = state.currentLanguage;
+            const categoryName = TRANSLATIONS[lang][category] || category;
+            const suffix = TRANSLATIONS[lang]["selected"] || "selected";
+            showToast(`${categoryName} ${suffix}`);
+            
+            goToStep(3); // Go to Step 3 (Parts List)
+            // Show dynamic category maintenance tip
+            if (TRANSLATIONS[lang].tips && TRANSLATIONS[lang].tips[category]) {
+                elements.protipText.textContent = TRANSLATIONS[lang].tips[category];
+                elements.protipBox.style.display = 'flex';
+            } else {
+                elements.protipBox.style.display = 'none';
+            }
+            // Update "Can't Find It" WhatsApp enquiry href
+            const whatsappNum = (typeof SHOP_CONFIG !== 'undefined') ? SHOP_CONFIG.WHATSAPP : "916380218476";
+            let enquiryMessage = "";
+            if (lang === "ta") {
+                enquiryMessage = `வணக்கம் அம்மன் உதிரிபாகங்கள், எனது ${state.selectedVehicle} வாகனத்திற்காக ${categoryName} பிரிவில் ஒரு குறிப்பிட்ட பாகத்தைத் தேடுகிறேன். எனக்கு உதவ முடியுமா?`;
+            } else {
+                enquiryMessage = `Hello Amman Spare Parts, I am looking for a specific part for my ${state.selectedVehicle} in category ${categoryName}. Please help me find it.`;
+            }
+            elements.btnCantFindWhatsapp.href = `https://wa.me/${whatsappNum}?text=${encodeURIComponent(enquiryMessage)}`;
+            // Update "Can't Find It" WhatsApp link with current context
+            updateCantFindWhatsApp();
+            // Reset Emojis Rating selection styling
+            document.querySelectorAll('.emoji-btn').forEach(btn => btn.classList.remove('selected'));
+            // Show loading indicators
+            const loadingText = TRANSLATIONS[lang]["loading_parts"] || "Loading parts...";
+            elements.partsListContainer.innerHTML = `
+                <div style="text-align: center; padding: 3rem 1rem; color: var(--text-muted);">
+                    <i class="fa-solid fa-spinner fa-spin" style="font-size: 2rem; color: var(--accent-cognac); margin-bottom: 1rem;"></i>
+                    <p>${loadingText}</p>
+                </div>
+            `;
+            elements.emptyState.style.display = 'none';
+            try {
+                const response = await fetch(`/api/parts?vehicle=${encodeURIComponent(state.selectedVehicle)}&category=${encodeURIComponent(category)}`);
+                const parts = await response.json();
+                state.parts = parts;
+                renderPartsList();
+            } catch (err) {
+                console.error("Failed to load parts details:", err);
+                const errMsg = TRANSLATIONS[lang]["error_loading_parts"] || "Error loading parts.";
+                elements.partsListContainer.innerHTML = `
+                    <div style="color: var(--error-red); text-align: center; padding: 2rem 1rem;">
+                        <i class="fa-solid fa-triangle-exclamation" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                        <p>${errMsg}</p>
+                    </div>
+                `;
+            }
+        }
+        // Share Part Details (navigator.share Web API or Clipboard copy)
+        function sharePart(partName, partNumber, statusText) {
+            const lang = state.currentLanguage;
+            const phone = (typeof SHOP_CONFIG !== 'undefined') ? SHOP_CONFIG.PHONE : "+91 6380218476";
+            
+            const shareText = `${partName} (No: ${partNumber}) - Status: ${statusText}. Compatible with: ${state.selectedVehicle}. Amman Car Spare Parts: ${phone}`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Amman Spare Parts',
+                    text: shareText
+                }).catch(err => {
+                    // Fallback to clipboard on error/cancel
+                    copyToClipboard(shareText);
+                });
+            } else {
+                copyToClipboard(shareText);
+            }
+        }
+        // Clipboard Copy Helper
+        function copyToClipboard(text) {
+            const lang = state.currentLanguage;
+            navigator.clipboard.writeText(text).then(() => {
+                const toastMsg = TRANSLATIONS[lang]["share_success"] || "Copied to clipboard!";
+                showToast(toastMsg);
+            }).catch(err => {
+                console.error("Clipboard copy failed:", err);
+            });
+        }
+        // ─── Smart "Can't Find It" WhatsApp Button ────────────────────────────
+        // Builds a context-aware message using the selected vehicle, category,
+        // and whatever the user typed in the search box, then pulses the button.
+        function updateCantFindWhatsApp() {
+            if (!elements.btnCantFindWhatsapp) return;
+            const lang = state.currentLanguage;
+            const whatsappNum = (typeof SHOP_CONFIG !== 'undefined') ? SHOP_CONFIG.WHATSAPP : "916380218476";
+            const vehicle  = state.selectedVehicle  || null;
+            const category = state.selectedCategory  || null;
+            const query    = state.searchQuery        || null;   // raw lowercase search text
+            // Capitalise first letter for readability in the message
+            const queryDisplay = query
+                ? query.charAt(0).toUpperCase() + query.slice(1)
+                : null;
+            const categoryName = category
+                ? (TRANSLATIONS[lang][category] || category)
+                : null;
+            let enquiryMessage = "";
+            if (lang === "ta") {
+                if (vehicle && category && queryDisplay) {
+                    // Best case: vehicle + category + search term
+                    enquiryMessage = `வணக்கம் அம்மன் உதிரிபாகங்கள், எனது ${vehicle} வாகனத்திற்காக "${queryDisplay}" என்ற பாகத்தை ${categoryName} பிரிவில் தேடுகிறேன். இது உங்களிடம் கிடைக்குமா?`;
+                } else if (vehicle && category) {
+                    // Vehicle + category only
+                    enquiryMessage = `வணக்கம் அம்மன் உதிரிபாகங்கள், எனது ${vehicle} வாகனத்திற்காக ${categoryName} பிரிவில் ஒரு பாகம் தேவை. எனக்கு உதவ முடியுமா?`;
+                } else if (vehicle) {
+                    // Vehicle only
+                    enquiryMessage = `வணக்கம் அம்மன் உதிரிபாகங்கள், எனது ${vehicle} வாகனத்திற்கு தேவையான ஒரு பாகத்தை தேடுகிறேன். தயவுசெய்து உதவுங்கள்.`;
+                } else {
+                    enquiryMessage = `வணக்கம் அம்மன் உதிரிபாகங்கள், எனக்கு ஒரு குறிப்பிட்ட பாகம் தேவை. நீங்கள் உதவ முடியுமா?`;
+                }
+            } else {
+                if (vehicle && category && queryDisplay) {
+                    // Best case: vehicle + category + search term
+                    enquiryMessage = `Hello Amman Spare Parts, I searched for "${queryDisplay}" in the ${categoryName} section for my ${vehicle} but couldn't find it. Can you help?`;
+                } else if (vehicle && category) {
+                    // Vehicle + category only
+                    enquiryMessage = `Hello Amman Spare Parts, I need a specific part from the ${categoryName} section for my ${vehicle}. Can you please assist?`;
+                } else if (vehicle) {
+                    // Vehicle only
+                    enquiryMessage = `Hello Amman Spare Parts, I am looking for a part for my ${vehicle}. Please help me find it.`;
+                } else {
+                    enquiryMessage = `Hello Amman Spare Parts, I couldn't find a specific part I need. Can you help?`;
+                }
+            }
+            elements.btnCantFindWhatsapp.href = `https://wa.me/${whatsappNum}?text=${encodeURIComponent(enquiryMessage)}`;
+            // Pulse animation: briefly highlight the button to signal the message updated
+            elements.btnCantFindWhatsapp.classList.remove('pulse-update');
+            // Force reflow so animation restarts even if called rapidly
+            void elements.btnCantFindWhatsapp.offsetWidth;
+            elements.btnCantFindWhatsapp.classList.add('pulse-update');
+        }
+        // ─────────────────────────────────────────────────────────────────────
+        // Emoji rating selector trigger
+        function submitFeedback(value, buttonEl) {
+            const lang = state.currentLanguage;
+            
+            // Highlight selected button
+            document.querySelectorAll('.emoji-btn').forEach(btn => btn.classList.remove('selected'));
+            buttonEl.classList.add('selected');
+            
+            const toastMsg = TRANSLATIONS[lang]["feedback_thanks"] || "Thank you for your feedback!";
+            showToast(toastMsg);
+        }
+        // Render card-style list for parts (Zero text-fatigue mobile layouts)
+        function renderPartsList() {
+            if (!elements.partsListContainer) return;
+            elements.partsListContainer.innerHTML = '';
+            
+            const lang = state.currentLanguage;
+            // Filter local array in real-time
+            const filtered = state.parts.filter(part => {
+                const query = state.searchQuery;
+                if (!query) return true;
+                
+                // Get translated name and description for local search
+                const translatedName = TRANSLATIONS[lang][part.name] || part.name;
+                const translatedDesc = TRANSLATIONS[lang][part.description] || part.description || "";
+                
+                return part.name.toLowerCase().includes(query) || 
+                       translatedName.toLowerCase().includes(query) ||
+                       part.part_number.toLowerCase().includes(query) ||
+                       translatedDesc.toLowerCase().includes(query) ||
+                       (part.description && part.description.toLowerCase().includes(query));
+            });
+            // Results count layout
+            const showingText = TRANSLATIONS[lang]["showing"] || "Showing";
+            const partsText = (filtered.length === 1) ? (TRANSLATIONS[lang]["part"] || "part") : (TRANSLATIONS[lang]["parts"] || "parts");
+            elements.resultsCount.textContent = `${showingText} ${filtered.length} ${partsText}`;
+            if (filtered.length === 0) {
+                elements.emptyState.style.display = 'block';
+                return;
+            }
+            elements.emptyState.style.display = 'none';
+            // Load contact config values
+            const rawPhoneNum = (typeof SHOP_CONFIG !== 'undefined') ? SHOP_CONFIG.PHONE.replace(/\s+/g, '') : "6380218476";
+            const whatsappNum = (typeof SHOP_CONFIG !== 'undefined') ? SHOP_CONFIG.WHATSAPP : "916380218476";
+            filtered.forEach(part => {
+                const card = document.createElement('div');
+                card.className = 'part-card';
+                
+                // Translate Name & Description
+                const partName = TRANSLATIONS[lang][part.name] || part.name;
+                const partDesc = TRANSLATIONS[lang][part.description] || part.description || "Genuine factory-grade replacement part.";
+                
+                // Map Availability
+                const isAvailable = part.availability.toLowerCase() === 'in stock';
+                const statusClass = isAvailable ? 'in-stock' : 'out-of-stock';
+                const statusText = isAvailable ? (TRANSLATIONS[lang]["in_stock"] || "Available") : (TRANSLATIONS[lang]["out_of_stock"] || "Order Required");
+                // Translated labels
+                const partNumLabel = TRANSLATIONS[lang]["part_number_label"] || "Part Number";
+                const callLabel = TRANSLATIONS[lang]["call_btn"] || "Call";
+                const whatsappLabel = TRANSLATIONS[lang]["whatsapp_btn"] || "WhatsApp";
+                // WhatsApp enquiry message pre-fill template (Dynamic to language)
+                let textMessage = "";
+                if (lang === "ta") {
+                    textMessage = `வணக்கம் அம்மன் உதிரிபாகங்கள், எனது ${state.selectedVehicle} வாகனத்திற்காக "${partName}" (பாகம் எண்: ${part.part_number}) வாங்க விரும்புகிறேன். அது தற்போது கிடைக்குமா?`;
+                } else {
+                    textMessage = `Hello Amman Spare Parts, I am interested in buying "${partName}" (Part No: ${part.part_number}) for my ${state.selectedVehicle}. Is it currently available?`;
+                }
+                const waUrl = `https://wa.me/${whatsappNum}?text=${encodeURIComponent(textMessage)}`;
+                card.innerHTML = `
+                    <div class="part-card-header">
+                        <div class="part-info-block">
+                            <h4 class="part-title">${partName}</h4>
+                            <p class="part-desc">${partDesc}</p>
+                        </div>
+                        <span class="status-badge ${statusClass}">${statusText}</span>
+                    </div>
+                    
+                    <div class="part-meta-row">
+                        <span class="part-no-label">${partNumLabel}:</span>
+                        <span class="part-number">${part.part_number}</span>
+                    </div>
+                    
+                    <div class="part-actions">
+                        <a href="tel:${rawPhoneNum}" class="btn-contact btn-call">
+                            <i class="fa-solid fa-phone"></i> ${callLabel}
+                        </a>
+                        <a href="${waUrl}" target="_blank" rel="noopener" class="btn-contact btn-whatsapp">
+                            <i class="fa-brands fa-whatsapp"></i> ${whatsappLabel}
+                        </a>
+                        <button class="btn-share" onclick="sharePart('${partName.replace(/'/g, "\\'")}', '${part.part_number}', '${statusText}')" aria-label="Share part details">
+                            <i class="fa-solid fa-share-nodes"></i>
+                        </button>
+                    </div>
+                `;
+                
+                elements.partsListContainer.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>
